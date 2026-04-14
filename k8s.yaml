@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: birthday-card
+spec:
+  replicas: 2  # 2个副本
+  selector:
+    matchLabels:
+      app: card
+  template:
+    metadata:
+      labels:
+        app: card
+    spec:
+      containers:
+      - name: birthday-card
+        image: birthday-card:v1  # 本地镜像
+        ports:
+        - containerPort: 80
+
+---
+# 暴露服务（NodePort 外网访问）
+apiVersion: v1
+kind: Service
+metadata:
+  name: card-service
+spec:
+  type: NodePort
+  selector:
+    app: card
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30080  # 固定外网端口

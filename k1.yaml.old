@@ -1,0 +1,5 @@
+pec:
+  containers:
+  - name: birthday-card
+    image: birthday-card:v1
+    imagePullPolicy: Never
