@@ -1,0 +1,60 @@
+# 1. Deployment（你的 React 服务不变）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: birthday-card
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: card
+  template:
+    metadata:
+      labels:
+        app: card
+    spec:
+      containers:
+      - name: birthday-card
+        image: birthday-card:v1
+        ports:
+        - containerPort: 80
+
+---
+# 2. Service（不再用 NodePort！改成 ClusterIP）
+apiVersion: v1
+kind: Service
+metadata:
+  name: card-service
+spec:
+  type: ClusterIP
+  selector:
+    app: card
+  ports:
+  - port: 80
+    targetPort: 80
+
+---
+# 3. Ingress HTTPS 配置（核心）
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: card-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+  - hosts:
+    - card.你的域名.com
+    secretName: card-tls
+  rules:
+  - host: card.你的域名.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: card-service
+            port:
+              number: 80

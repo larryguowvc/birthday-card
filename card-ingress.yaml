@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+ name: card-ingress
+ annotations:
+   cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+ ingressClassName: traefik
+ tls:
+ - hosts:
+   - card.larryguo.us
+   secretName: card-ingress-tls
+ rules:
+ - host: card.larryguo.us
+   http:
+     paths:
+     - backend:
+         service:
+           name: card-service
+           port:
+             number: 30080
+       path: /
+       pathType: Exact
+

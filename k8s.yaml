@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: birthday-card
-        image: birthday-card:v1  # 本地镜像
+        image: larryguo/birthday_card:latest
         ports:
         - containerPort: 80
 
